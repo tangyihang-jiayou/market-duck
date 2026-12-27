@@ -13,7 +13,7 @@ let html=read('index.html').toString()
   .replaceAll('assets/icon.png',()=>uri('assets/icon.png'))
   .replace('assets/duck.woff2',()=>uri('assets/duck.woff2'))
   .replace('assets/logo.webp',()=>images.logo)
-  .replace(/<script src="(src\/[^"]+)"><\/script>/g,(_,name)=>'<script>\n'+read(name)+'\n</script>')
+  .replace(/<script src="(src\/[^"?]+)(?:\?[^"]*)?"><\/script>/g,(_,name)=>'<script>\n'+read(name)+'\n</script>')
   .replace("a.src='assets/'+name+(name==='scan'?'.png':'.webp');",()=> 'a.src=('+JSON.stringify(images)+')[name];')
   .replace('</body>',()=> '<!--\n'+read('assets/SmileySans-LICENSE.txt')+'\n-->\n</body>');
 fs.writeFileSync(process.argv[2]||path.join(root,'../炒股鸭.html'),html);

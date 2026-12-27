@@ -266,22 +266,53 @@ function loop(ms){
   }
   requestAnimationFrame(loop);
 }
+// Keep successful images when a mobile connection drops partway through a load.
+async function picture(name){
+  if(name==='logo'){
+    const logo=$('#loading img');
+    if(logo.complete&&logo.naturalWidth)return logo;
+  }
+  for(let attempt=0;attempt<4;attempt++){
+    const a=new Image();
+    const loaded=new Promise(resolve=>{
+      a.onload=()=>resolve(true);
+      a.onerror=()=>resolve(false);
+    });
+    if(attempt) {
+      await new Promise(done=>setTimeout(done,300*2**(attempt-1)));
+      a.src='assets/'+name+(name==='scan'?'.png':'.webp')+'?retry='+attempt;
+    }else{
+      a.src='assets/'+name+(name==='scan'?'.png':'.webp');
+    }
+    if(await loaded)return a;
+  }
+  throw new Error('Image unavailable: '+name);
+}
 async function load(){
   fit();
-  let n=0;
-  const files=['sky','logo','hero','king','idle','dead','fall','scan'];
+  const files=['logo','sky','hero','idle','fall','king','dead','scan'];
   const font=document.fonts.load('32px Duck').catch(()=>{});
-  await Promise.all(files.map(async name=>{
-    const a=new Image();
-    const loaded=new Promise((ok,fail)=>{a.onload=ok;a.onerror=fail;});
-    a.src='assets/'+name+(name==='scan'?'.png':'.webp');
-    await loaded;A[name]=a;
-    $('#loading b').style.width=(++n/files.length*100)+'%';
-  }));
+  const queue=files.filter(name=>!A[name]);
+  async function worker(){
+    while(queue.length){
+      const name=queue.shift();
+      A[name]=await picture(name);
+      $('#loading b').style.width=(Object.keys(A).length/files.length*100)+'%';
+    }
+  }
+  const loaded=await Promise.allSettled([worker(),worker(),worker()]);
+  if(loaded.some(w=>w.status==='rejected'))throw new Error('Incomplete assets');
   await font;
   initialized=true;
   lastFrame=-100;
   $('#loading').hidden=true;
   loop(performance.now());
 }
-load().catch(()=>{$('#loading small').textContent='开盘加载失败，点此重新连接';$('#loading').onclick=()=>location.reload()});
+function connect(){
+  $('#loading').onclick=null;
+  load().catch(()=>{
+    $('#loading small').textContent='开盘加载失败，点此重新连接';
+    $('#loading').onclick=connect;
+  });
+}
+connect();
