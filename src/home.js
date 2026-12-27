@@ -83,7 +83,7 @@ function home() {
   img('logo',0,0,lw);
   restore();
   const ty=wide?ly+lw*.245+12*s:ly+lw*.216+14*s;
-  const fs=wide?min(1.4,lw/s/390):min(1,lw/s/300);
+  const fs=wide?min(1.4,lw/s/390):min(1,lw/s/300,challenge?W/s/377:1);
   group(lx,ty,-.042,s*fs);
   const text=challenge?'好友挑战  ·  '+money(challenge.score)+' 元':'30 秒，1 万变 10 万！';
   const tw=challenge?295:224;
@@ -122,7 +122,7 @@ function helpPage(paused=false){
   label(paused?'暂停交易':'交易指南',0,-h/2+17,32,ink);
   if(paused){
     label('行情已冻结',0,-68,24,ink);
-    label(game.open?'当前持仓已保留，继续按住或松手卖出':'本金安全，慢慢来。',0,-33,17,'#405480','center',0,ink,.01,298);
+    label(replay?'本局回放已暂停':game.open?'按住继续交易保留持仓，松开卖出':'本金安全，慢慢来。',0,-33,17,'#405480','center',0,ink,.01,298);
     button(null,'继续交易','play',0,37,245,61,{});
     button(null,'返回首页','home',0,111,183,41,{gold:false});
   }else{

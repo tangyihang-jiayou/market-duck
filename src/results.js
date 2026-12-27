@@ -96,7 +96,11 @@ function poster() {
 }
 const report=document.getElementById('report');
 function showPoster(){
-  report.querySelector('img').src=poster();
+  try{report.querySelector('img').src=poster()}
+  catch{
+    note('请从网页版或单文件版保存');
+    return;
+  }
   report.hidden=false;
   document.getElementById('dismiss').focus({preventScroll:true});
 }

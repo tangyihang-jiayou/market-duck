@@ -14,7 +14,11 @@ function route(){
   challenge=m?{seed:parseInt(m[1],36)>>>0,score:+m[2]}:null;
 }
 route();
-addEventListener('hashchange',()=>{route();goHome()});
+addEventListener('hashchange',()=>{
+  report.hidden=true;
+  sound.stop();replay=false;
+  route();enter('home');
+});
 muted=!!read('mute');
 if(muted)sound.mute(true);
 high=read('high');
@@ -107,10 +111,12 @@ function pause(){
   pausedFrom=phase;
   enter('pause');
 }
-function resume(){
+function resume(heldKey=null){
   enter(pausedFrom);startAt=performance.now()-game.t*1000;sound.resume();
-  // No pointer remains captured after backgrounding.
-  if(!replay&&game.open){game.sell();flush();}
+  if(!replay&&game.open){
+    if(heldKey===null){game.sell();flush();}
+    else source=heldKey;
+  }
 }
 function act(id){
   sound.unlock();
@@ -188,7 +194,7 @@ function syncButtons(){
       });
       $('#buttons').appendChild(el);domControls.set(id,el);
     }
-    if(el.ariaLabel!==title){el.ariaLabel=title;el.title=title;}
+    if(el.ariaLabel!==title){el.ariaLabel=title;if(id!=='trade')el.title=title;}
     const style='left:'+round(x)+'px;top:'+round(y)+'px;width:'+round(w)+'px;height:'+round(h)+'px';
     if(el.dataset.rect!==style){el.style.cssText=style;el.dataset.rect=style;}
   }
@@ -205,6 +211,11 @@ screenEl.addEventListener('pointerdown',e=>{
   if(!e.isPrimary||e.button!==0||!report.hidden||!initialized)return;
   const id=e.target.dataset.action;
   press=id||'';
+  // A trader returning from the background can keep the original position.
+  if(id==='resume'&&phase==='pause'&&game.open&&!replay){
+    e.preventDefault();screenEl.setPointerCapture(e.pointerId);
+    sound.unlock();resume(e.pointerId);draw();return;
+  }
   if((!id||id==='trade')&&(phase==='ready'||phase==='play')&&!replay){
     e.preventDefault();
     screenEl.setPointerCapture(e.pointerId);
@@ -229,6 +240,9 @@ addEventListener('keydown',e=>{
     else if(phase==='ready'||phase==='results')act('quit');
   }
   if(e.code==='Space'){
+    if(phase==='pause'&&game.open&&!replay){
+      e.preventDefault();if(!e.repeat)resume('space');return;
+    }
     if(e.target.tagName==='BUTTON'&&e.target.dataset.action!=='trade')return;
     e.preventDefault();if(e.repeat)return;
     if(phase==='home')act('start');
@@ -247,7 +261,7 @@ function loop(ms){
   if(!initialized)return;
   if(phase==='play')advance(ms);
   if(phase==='closing'&&now-originTime>.67){replay=false;enter('results')}
-  if(phase==='play'||ms-lastFrame>=(reduced?60:1000/60-1)){
+  if(ms-lastFrame>=(reduced&&phase!=='play'?60:1000/60-1)){
     draw();lastFrame=ms;
   }
   requestAnimationFrame(loop);
@@ -266,6 +280,7 @@ async function load(){
   }));
   await font;
   initialized=true;
+  lastFrame=-100;
   $('#loading').hidden=true;
   loop(performance.now());
 }
