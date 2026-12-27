@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0770ec">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta property="og:title" content="炒股鸭 · 30 秒，1 万能变 10 万吗？">
+<meta property="og:description" content="按住买入，松开卖出。和小黄鸭一起，在离谱快讯里坐一趟股市过山车。">
+<meta property="og:image" content="https://tangyihang-jiayou.github.io/market-duck/assets/cover.jpg">
+<meta name="description" content="一根手指的股市过山车。用 30 秒挑战把一万虚拟本金变成十万，收盘解锁你的股市鸭格。">
+<title>炒股鸭 · 30 秒挑战</title>
+<link rel="icon" type="image/png" href="assets/icon.png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<style>
+@font-face {font-family:Duck;src:url('assets/duck.woff2') format('woff2');font-display:swap}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+body,html,main{margin:0;position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;background:#0770ec}
+body{font-family:Duck,'PingFang SC','Microsoft Yahei',sans-serif}
+main{isolation:isolate}
+canvas{display:block;width:100%;height:100%}
+button{position:absolute;background:none;border:none;color:transparent;font:inherit;z-index:1;cursor:pointer;outline:none;padding:0}
+button:focus-visible{outline:3px dashed #fff;border-radius:14px;outline-offset:4px}
+#margin{position:absolute;pointer-events:none;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#loading{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;font:bold 18px sans-serif;color:white;background:linear-gradient(#0964e8,#21b7ff);gap:14px}
+#loading img{width:min(52vw,280px)}
+#loading small{font-size:13px;letter-spacing:.1em}
+#loading i{display:block;width:100%;height:5px;background:#0002;border-radius:9px;overflow:hidden}
+#loading b{display:block;background:#ffdd1f;width:0%;height:100%;transition:width .16s}
+#report{position:absolute;inset:0;z-index:5;background:#021336dc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;font-size:18px;padding:14px}
+#report img{height:min(72vh,139vw);object-fit:contain;max-width:94vw;max-height:74dvh;border-radius:12px;user-select:auto;-webkit-user-select:auto;-webkit-touch-callout:default;touch-action:auto}
+#report button{position:static;border:3px solid #051335;border-radius:12px;padding:8px 24px;background:#ffdd1f;color:#031336;margin:0 5px;box-shadow:0 3px 0 #051335}
+#report button:first-child{background:white}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+</style>
+</head>
+<body>
+<main id="game" aria-label="炒股鸭">
+ <canvas id="stage" aria-label="股市游戏画面">请使用支持 Canvas 的浏览器。</canvas>
+ <div id="margin"></div><div id="buttons"></div>
+ <p id="live" class="sr" role="status" aria-live="polite"></p>
+ <div id="loading"><img src="assets/logo.webp" alt="炒股鸭"><i><b></b></i><small>交易所开门中…</small></div>
+ <section id="report" role="dialog" aria-modal="true" aria-label="分享战报" hidden>
+ <img alt="收盘战报"><span>长按图片保存，或下载战报</span>
+ <div><button id="dismiss">返回</button><button id="save">下载战报</button></div>
+ </section>
+</main>
+<script src="src/market.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/game.js"></script>
+<script src="src/draw.js"></script>
+<script src="src/home.js"></script>
+<script src="src/trading.js"></script>
+<script src="src/results.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
